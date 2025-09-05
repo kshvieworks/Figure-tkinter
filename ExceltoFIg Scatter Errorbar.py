@@ -17,13 +17,16 @@ from os.path import isfile, join
 
 # legendinfo = [f"LL6", f"LL10", f"LL12", f"HS6", f"HS10", f"HS12"]
 # legendinfo = [f"Conversion Function(T232T235NN03, XR3)"]
-# legendinfo = [f"Dark Value"]
-legendinfo = [f""]
+legendinfo = [f"QDI Systems(XR2)"]
+# legendinfo = ["X-Ray Source", "DRZ Plus", "CsPbBr$_3$ (250$\mu$m)", "CsPbBr$_3$ (150$\mu$m)"]
+
+# legendinfo = [f"SWIR #1", f"SWIR #2"]
+# legendinfo = ["Cs$_5$Cu$_3$Cl$_6$I$_2$"]
 # legendinfo = ["Silicon Raman Spectrum using 532nm Laser"]
 # legendinfo = [r'$\dfrac{Entire}{Strip}$']
 legenditer = iter(legendinfo)
-colorstyle = plt.cm.rainbow
-alphavalue = 0.6
+colorstyle = plt.cm.gist_rainbow
+alphavalue = 0.8
 
 fd = pathlib.Path(__file__).parent.resolve()
 tkfont = {'Font': 'Calibri', 'FontSize': 10}
@@ -179,17 +182,22 @@ class ClipboardtoFig:
         data = np.array(data)
         x_data = np.tile(x, (data.__len__(), 1))
 
-        # c = next(self.color)
+        c = next(self.color)
+
+        # if (c[0] == 1 and c[1] == 0 and c[2] == 0.75) or (c[0] == 0 and c[1] == 0.092711 and c[2] == 1):
+        #     return
+
         for k in range(x.__len__()):
-            self.drawax.plot(x_data[:, k], data[:, k], c='r', marker='o', markersize = 5, mfc = 'None', alpha=alphavalue/2, linestyle = 'None')
+            self.drawax.plot(x_data[:, k], data[:, k], c=c, marker='o', markersize = 5, mfc = 'None', alpha=alphavalue/2, linestyle = 'None')
             self.drawax.errorbar(x[k], data.mean(axis=0)[k], yerr=np.std(data[:, k]),
                                  fmt='ks', linewidth=0, elinewidth=1, capsize=3, capthick=1, alpha = alphavalue)
         #
         # self.drawax.plot(x_data[:, -1], data[:, -1], c='r', marker='o', markersize=5, mfc='None', alpha=alphavalue / 2,
         #                  linestyle='None', label=legendinfo[0])
-        mean, = self.drawax.plot(x, data.mean(axis=0), c='k', alpha=alphavalue)
+        mean, = self.drawax.plot(x, data.mean(axis=0), c=c, alpha=alphavalue)
 
         # self.drawax.legend(loc='best', fontsize=tickfontstyle['FontSize'])
+        # self.drawax.legend(legendinfo[:], loc='best', fontsize=16)
         plt.pause(0.001)
 
     def NewFig(self):

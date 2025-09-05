@@ -16,26 +16,51 @@ from os.path import isfile, join
 
 # legendinfo = [f"LL6", f"LL10", f"LL12", f"HS6", f"HS10", f"HS12"]
 # legendinfo = ["Time Response"]
-# legendinfo = ["$\\sigma_{Total}$", "$\\sigma_{Outlier}$", "$\\sigma_{Frame}$", "$\\sigma_{Line}$", "$\\sigma_{y}$"]
-# legendinfo = ['$\\sigma_{y, Image}$', '$\\sigma_{y, Leakage}$']
+# legendinfo = ["$\\sigma_{Total}$", "$\\sigma_{Outlier Removed}$", "$\\sigma_{Frame Noise Removed}$"]
+# legendinfo = ['$\\sigma_{y, Temporal Noise}$', '$\\sigma_{y, Dark Noise}$']
+# legendinfo = ['$\\sigma_{y, DarkCurrent}$ $+ 3\\tau}$', '$\\sigma_{y, Image}$']
 # legendinfo = [f"Vieworks PIN Photodiode", f"Dongwoo FineChem OPD"]
 # legendinfo = ["Transmittance of Silicon"]
 # legendinfo = ["Time Response @ V = -2V"]
 # legendinfo = ["0.2 FPS", "0.5 FPS", "1 FPS", "2 FPS", "5 FPS"]
-# legendinfo = [f'60$\\mu$Gy', f'120$\\mu$Gy', f'240$\\mu$Gy', f'480$\\mu$Gy']
+# legendinfo = [f'360$\\mu$Gy/s', f'240$\\mu$Gy/s', f'120$\\mu$Gy/s', f'60$\\mu$Gy/s']
 # legendinfo = [f'Type II-2']
-# legendinfo = [f'']
-legendinfo = ["V$_{EXT}$ = -2.0V", "V$_{EXT}$ = -1.5V", "V$_{EXT}$ = -1.0V", "V$_{EXT}$ = -0.5V"]
-# legendinfo = ["Photodiode", 'Image Sensor']
-# legendinfo = ["", "DRZ-Plus", "Sample #1", "Sample #2"]
+# legendinfo = [f'Photodiode', f'Image Sensor']
+# legendinfo = [f'Raw data', f'Spatial Outlier Removed']
+# legendinfo = [f'Outlier Removed', f'Frame Noise Cancellation']
+# legendinfo = ["V$_{EXT}$ = -25V","V$_{EXT}$ = -20V", "V$_{EXT}$ = -15V", "V$_{EXT}$ = -10V", "V$_{EXT}$ = -5V"]
+# legendinfo = ["V$_{EXT}$ = -15V, FPS = 50, K$_a$ = 240$\mu$Gy"]
+# legendinfo = ["Photodiode #1", "Photodiode #2", "Image Sensor #1", "Image Sensor #2"]
+# legendinfo = ["X-Ray Source", "DRZ Plus", "Cs$_5$Cu$_3$Cl$_6$I$_2$ (20 wt%, 200$\mu$m)", "Cs$_5$Cu$_3$Cl$_6$I$_2$ (66 wt%, 1480$\mu$m)","Cs$_5$Cu$_3$Cl$_6$I$_2$ (80 wt%, 480$\mu$m)"]
+# legendinfo = ["X-Ray Source", "a-Se", "MAPbI3 (80 wt%)", "MAPbI3 (40 wt%)", "TMCM-CdCl$_3$ (80 wt%)", "TMCM-CdCl$_3$ (40 wt%)"]
+# legendinfo = ["X-Ray Source", "DRZ Plus", "CsPbBr$_3$ (250$\mu$m)", "CsPbBr$_3$ (150$\mu$m)"]
+# legendinfo = ["PbS", "a-Se", "HgI$_2$", "CsPbBr$_3$", "HgI$_2$", "CsPbBr$_3$"]
+# legendinfo = ["PbS Quantum Dot (1550, OA)"]
+# legendinfo = ["Sinc Function (200$\mu$m)", "Horizontal", "Vertical"]
+# legendinfo = ["Under Dark", "Under Illumination"]
+# legendinfo = ["Area RoI", "Point RoI"]
+# legendinfo = ["V$_{EXT}$ = -55V", "V$_{EXT}$ = -45V", "V$_{EXT}$ = -35V", "V$_{EXT}$ = -25V", "V$_{EXT}$ = -15V"]
+legendinfo = ["Dark Current Density", "External Quantum Efficiency"]
+# legendinfo = ["SWIR (1300nm, 542nW/cm$^2$)", "X-Ray (28keV, 40mA, 227$\mu$Gy)"]
+# legendinfo = ["V$_{EXT}$ = -10V","V$_{EXT}$ = -15V", "V$_{EXT}$ = -20V", "V$_{EXT}$ = -25V"]
+
+# legendinfo = ["$\lambda$ = 980nm", "$\lambda$ = 1300nm", "$\lambda$ = 1550nm"]
+# legendinfo = ["Photodiode (V$_{EXT}$ = -2.00V)", 'Image Sensor (V$_{EXT}$ = -0.25V)']
+# legendinfo = ["T = Room Temperature"]
+# legendinfo = ["T = 30$\degree$C", "T = 20$\degree$C", "T = 10$\degree$C", "T = 0$\degree$C", "T = -10$\degree$C"]
+# legendinfo = ["T = 50$\degree$C", "T = 25$\degree$C", "T = 0$\degree$C", "T = -20$\degree$C"]
+# legendinfo = [f"{chr(0x245F+1)}. 25$\degree$C", f"{chr(0x245F+5)}. 25$\degree$C"]
+# legendinfo = ['Sl Transmittance','$\\eta_{EQE}$', 'Si Transmittance $\\times$ $\\eta_{EQE}$']
+# legendinfo = ["DRZ-Plus", "CsPbBr$_3$", "Cs$_5$Cu$_3$Cl$_6$I$_2$"]
 
 # legendinfo = ["80mA", "40mA", '20mA', '10mA']
 # legendinfo = ["V$_{COM}$ = 0V", "V$_{COM}$ = -1.6V"]
 # legendinfo = ["Silicon Raman Spectrum using 532nm Laser"]
 # legendinfo = [r'$\dfrac{Entire}{Strip}$']
 legenditer = iter(legendinfo)
-colorstyle = plt.cm.rainbow
-alphavalue = 0.7
+colorstyle = plt.cm.bwr
+# colorstyle = plt.cm.gist_rainbow
+alphavalue = 0.6
 
 fd = pathlib.Path(__file__).parent.resolve()
 tkfont = {'Font': 'Calibri', 'FontSize': 10}
@@ -188,12 +213,18 @@ class ClipboardtoFig:
         data = self.ReadClipboard()
         c = next(self.color)
 
-        self.drawax.plot(data[0], data[1], c = c, alpha=alphavalue)
-        # if c[0] == 1:
-        # self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue, marker='o')
-        # else:
-        #     self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue, marker='o')
         # self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue, marker='o', linestyle='dotted')
+        # if (c[0] == 0 and c[2] == 1) or c[2] == 0.16:
+        #     return
+        # self.drawax.plot(data[0], data[1], c = c, alpha=alphavalue, marker='o')
+
+        # self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue)
+        self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue, marker = 'o')
+        # if c[0] == 1:
+        #     self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue, marker='o')
+        # else:
+        # #     self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue, marker='o')
+        #     self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue, marker='o', linestyle='dotted')
 
         # xval = -5
         # if self.data1.size == 0:
@@ -201,7 +232,8 @@ class ClipboardtoFig:
         #     np.append(self.data1, data[1][yidx])
         # self.TextatTargetPos(xval, data)
 
-        self.drawax.legend(legendinfo, loc='best', fontsize=tickfontstyle['FontSize'])
+        # self.drawax.legend(legendinfo[:], loc='best', fontsize=tickfontstyle['FontSize'])
+        self.drawax.legend(legendinfo[:], loc='best', fontsize=16)
         plt.pause(0.001)
 
     def NewFig(self):
@@ -223,7 +255,7 @@ class ClipboardtoFig:
 
     def PaintFace(self):
         x = float(self.FaceColorXVal.get())
-        self.drawax.axvspan(x-25, x+25, facecolor='g', alpha=0.2)
+        self.drawax.axvspan(x-1, x+1, facecolor='g', alpha=0.2)
 
     def TextatTargetPos(self, xval, data):
         yidx = (np.abs(data[0]-xval)).argmin()

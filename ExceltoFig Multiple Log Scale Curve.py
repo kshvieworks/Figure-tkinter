@@ -14,7 +14,9 @@ from tkinter import *
 import pathlib
 from os.path import isfile, join
 
-legendinfo = ['Sample  ', 'Sample  ']
+# legendinfo = ['Sample  ', 'Sample  ']
+legendinfo = ["Photodiode #1", "Photodiode #2", "Image Sensor #1", "Image Sensor #2"]
+
 legenditer = iter(legendinfo)
 colorstyle = plt.cm.bwr
 alphavalue = 0.7
@@ -174,8 +176,8 @@ class ClipboardtoFig:
         data = self.ReadClipboard()
         c = next(self.color)
 
-        # self.drawax.plot(data[0], data[1], 'r', alpha=alphavalue)
-        self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue)
+        self.drawax.plot(data[0], data[1], 'r', alpha=alphavalue)
+        # self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue)
         self.drawax.legend(legendinfo, loc='best', fontsize=tkfont['FontSize'])
         plt.pause(0.001)
 

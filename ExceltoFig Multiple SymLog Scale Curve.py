@@ -20,13 +20,25 @@ from os.path import isfile, join
 # legendinfo = [f"Vieworks a-Si PIN PD", f"Dongwoo FineChem OPD 1-{chr(0x245F+1)}", f"Dongwoo FineChem OPD 2-{chr(0x245F+1)}", f"Dongwoo FineChem OPD 3-{chr(0x245F+1)}"]
 # legendinfo = ["V$_{EXT}$ = -0.5V", "V$_{EXT}$ = -0.25V"]
 # legendinfo = ["Source", "DRZ-Plus", "Sample #1", "Sample #2"]
-legendinfo = ["Photodiode", 'Image Sensor']
+# legendinfo = ["Photodiode", 'Image Sensor']
+# legendinfo = [f'Photodiode', f'Photodiode Array']
+# legendinfo = ["Photodiode #1", "Photodiode #2", "Image Sensor #1", "Image Sensor #2"]
+# legendinfo = ["X-Ray Source", "DRZ Plus", "Cs$_5$Cu$_3$Cl$_6$I$_2$ (20 wt%, 200$\mu$m)", "Cs$_5$Cu$_3$Cl$_6$I$_2$ (66 wt%, 1480$\mu$m)","Cs$_5$Cu$_3$Cl$_6$I$_2$ (80 wt%, 480$\mu$m)"]
+# legendinfo = ["X-Ray Source", "DRZ Plus", "CsPbBr$_3$ (250$\mu$m)", "CsPbBr$_3$ (150$\mu$m)"]
+legendinfo = ["PbS", "a-Se", "CsI", "HgI$_2$", "CsPbBr$_3$", "MAPbI$_3$"]
+
+# legendinfo = ["T = 30$\degree$C", "T = 20$\degree$C", "T = 10$\degree$C", "T = 0$\degree$C", "T = -10$\degree$C"]
+# legendinfo = [f'PhotonETC Camera (InGaAs)', f'Quantum Solution Camera (PbS QD)']
+# legendinfo = ["X-Ray Source", "a-Se", "MAPbI3 (80 wt%)", "MAPbI3 (40 wt%)", "TMCM-CdCl$_3$ (80 wt%)", "TMCM-CdCl$_3$ (40 wt%)"]
+
+
+# legendinfo = ["Raw Image", "Dark Subtracted + Outlier Removed"]
 # legendinfo = [f"QDI Photodiode", f"Vieworks Camera"]
 # legendinfo = [f"{chr(0x245F+6)}T232T235NN03 (XR3)"]
 # legendinfo = ['9-PD18-RL0', '9-PD19-RL0', '9-PD20-RL0', '9-PD27-RL0', '9-PD28-RL0', '9-PD29-RL0']
 legenditer = iter(legendinfo)
-colorstyle = plt.cm.rainbow
-alphavalue = 0.7
+colorstyle = plt.cm.gist_rainbow
+alphavalue = 0.6
 
 fd = pathlib.Path(__file__).parent.resolve()
 tkfont = {'Font': 'Calibri', 'FontSize': 10}
@@ -203,10 +215,19 @@ class ClipboardtoFig:
         data = self.ReadClipboard()
         c = next(self.color)
 
-        if c[0] == 1:
-            self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue)
-        else:
-            self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue, marker='o', linestyle='dotted')
+        # self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue)
+
+        #
+        # if c[0] == 1 and c[1] == 0 and c[2] == 0.75:
+        #     return
+        # self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue, marker='o')
+        self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue)
+
+        # if c[0] == 1:
+        #     self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue)
+        # else:
+        #     # self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue)
+        #     self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue, marker='o', linestyle='dotted')
         # self.drawax.plot(data[0], data[1], 'r', alpha=alphavalue)
         # self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue)
 
@@ -218,8 +239,9 @@ class ClipboardtoFig:
         #
         #     self.TextatBottom(self.drawax, f"J$_{{Design}}$ : J$_{{Practical}}$ = 1 : {np.round(np.abs(data[1][self.yidx])/self.data1[0], 2)}")
         #     self.data1 = np.array([])
+        self.drawax.legend(legendinfo[:], loc='best', fontsize=15)
 
-        self.drawax.legend(legendinfo, loc='best', fontsize=tickfontstyle['FontSize'])
+        # self.drawax.legend(legendinfo[1:], loc='best', fontsize=tickfontstyle['FontSize'])
         plt.pause(0.001)
 
     def NewFig(self):

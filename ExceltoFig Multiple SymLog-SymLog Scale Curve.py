@@ -19,7 +19,8 @@ from os.path import isfile, join
 # legendinfo = [f"Sample 3-{chr(0x245F+1)}", f"Sample 2-{chr(0x245F+1)}", f"Sample 1-{chr(0x245F+1)}"]
 # legendinfo = [f"Vieworks a-Si PIN PD", f"Dongwoo FineChem OPD 1-{chr(0x245F+1)}", f"Dongwoo FineChem OPD 2-{chr(0x245F+1)}", f"Dongwoo FineChem OPD 3-{chr(0x245F+1)}"]
 # legendinfo = [f"QDI Photodiode", f"Vieworks Camera"]
-legendinfo = ["Source", "DRZ-Plus", "Sample #1", "Sample #2"]
+# legendinfo = ["Source", "DRZ-Plus", "Sample #1", "Sample #2"]
+legendinfo = ["Raw Image", "Dark Subtracted + Outlier Removed"]
 # legendinfo = ["V$_{EXT}$ = -0.5V", "V$_{EXT}$ = -0.25V"]
 # legendinfo = ["V$_{PD}$ = -0.1V"]
 # legendinfo = [f"{chr(0x245F+6)}T232T235NN03 (XR3)"]
@@ -213,7 +214,8 @@ class ClipboardtoFig:
         c = next(self.color)
 
         # if c[0] == 1:
-        self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue, marker='o')
+        # self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue, marker='o')
+        self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue)
         # else:
         #     self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue, marker='o', linestyle='dotted')
         # self.drawax.plot(data[0], data[1], 'r', alpha=alphavalue)

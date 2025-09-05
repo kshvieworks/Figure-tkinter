@@ -13,6 +13,7 @@ import tkinter
 from tkinter import *
 import pathlib
 from os.path import isfile, join
+from tkinter.ttk import Combobox
 
 legendinfo = [r"Raw Data"]
 legenditer = iter(legendinfo)
@@ -40,6 +41,8 @@ class ClipboardtoFig:
         self.window.resizable(False, False)
 
         self.filepath = ""
+
+        self.p0_slope, self.Polynomial_Order = DoubleVar(), IntVar()
 
         self.__main__()
 
@@ -106,17 +109,27 @@ class ClipboardtoFig:
         self.MajorTickEntryY.insert(0, DefaultInfos['MajorTickY'])
 
         DrawClipboard = Button(self.OutputFrame, width=18, height=2, text="Clipboard to Figure", relief="raised", font=(f"{tkfont['Font']} {tkfont['FontSize']}"), command=self.DrawCurve)
-        DrawClipboard.grid(row=1, column=0, padx=2, pady=2)
+        DrawClipboard.grid(row=1, rowspan = 2, column=0, padx=2, pady=2)
 
         NewFigure = Button(self.OutputFrame, width=18, height=2, text="New Figure", relief="raised", font=(f"{tkfont['Font']} {tkfont['FontSize']}"), command=self.NewFig)
-        NewFigure.grid(row=1, column=1, padx=2, pady=2)
+        NewFigure.grid(row=1, rowspan = 2, column=1, padx=2, pady=2)
 
         # ApplyLPFBTN = Button(self.OutputFrame, width=7, height=2, text="Apply LPF", relief="raised",
         #                          font=(f"{tkfont['Font']} {tkfont['FontSize']}"), command=self.ApplyLPF)
         # ApplyLPFBTN.grid(row=1, column=2)
 
-        DrawExponential = Button(self.OutputFrame, width=14, height=2, text="Exponential Fitting", relief="raised", font=(f"{tkfont['Font']} {tkfont['FontSize']}"), command=self.DrawExponentialCurve)
-        DrawExponential.grid(row=1, column=2)
+        InitialGuess_Slope_Label = Label(self.OutputFrame, width=7, height=1, text="Slope?", relief="ridge", font=(f"{tkfont['Font']} {tkfont['FontSize']}"))
+        InitialGuess_Slope_Label.grid(row=1, column=2)
+        InitialGuess_Slope_Entry = Entry(self.OutputFrame, width=4, textvariable=self.p0_slope, relief="ridge", font=(f"{tkfont['Font']} {tkfont['FontSize']}"))
+        InitialGuess_Slope_Entry.grid(row=1, column=3)
+        self.p0_slope.set(-1)
+
+        self.OrderCBox = Combobox(self.OutputFrame, width = 4, textvariable = self.Polynomial_Order, state='readonly', values = [1, 2])
+        self.OrderCBox.set(1)
+        self.OrderCBox.grid(row = 2, column = 2)
+
+        DrawExponential = Button(self.OutputFrame, width=7, height=1, text="Exponential Fitting", relief="raised", font=(f"{tkfont['Font']} {tkfont['FontSize']}"), command=lambda: self.DrawExponentialCurve(self.p0_slope.get(), self.Polynomial_Order.get()))
+        DrawExponential.grid(row=2, column=3)
 
     def Applyinfo(self):
 
@@ -169,8 +182,8 @@ class ClipboardtoFig:
         c = next(self.color)
         l = next(self.legenditer)
 
-        # self.drawax.plot(self.data[0], self.data[1], c=c, alpha=alphavalue, label=l)
-        self.drawax.plot(self.data[0], self.data[1], c=c, alpha=alphavalue/4, marker='o', linestyle = 'None', markeredgecolor='None', label = l)
+        self.drawax.plot(self.data[0], self.data[1], c=c, alpha=alphavalue, label=l)
+        # self.drawax.plot(self.data[0], self.data[1], c=c, alpha=alphavalue/4, marker='o', linestyle = 'None', markeredgecolor='None', label = l)
         self.drawax.legend(loc='best', fontsize=tkfont['FontSize'])
         plt.pause(0.001)
 
@@ -192,25 +205,45 @@ class ClipboardtoFig:
         ylim = ax.get_ylim()
         ax.set_aspect(abs((xlim[1] - xlim[0]) / (ylim[1] - ylim[0])) / aspect)
 
-    def DrawExponentialCurve(self):
+    def DrawExponentialCurve(self, p0_slope, Polynomial_Order):
 
         self.calData = self.data.copy()
         self.calData[0] = self.calData[0] - self.calData[0][0]
 
         lc = next(self.color2)
 
-        popt, _ = curve_fit(self.Exponential_Curve, self.calData[0], self.calData[1],
-                            [(self.calData[1][0]-self.calData.iloc[-1][1]), -10, self.calData.iloc[-1][1]], maxfev = 10000)
-        R2 = self.RSquared(self.calData[0], self.calData[1], self.Exponential_Curve(self.calData[0], *popt))
+        if Polynomial_Order == 1:
 
-        x = np.linspace(np.min(self.calData[0]), np.max(self.calData[0]), 2000)
-        fit_data = self.Exponential_Curve(x, *popt)
+            popt, _ = curve_fit(self.Exponential_Curve, self.calData[0], self.calData[1],
+                                [(self.calData[1][0]-self.calData.iloc[-1][1]), p0_slope, self.calData.iloc[-1][1]], maxfev = 10000)
+            # initial Guess parameters in p0 are sequentially variables in the Exponential Curve
+            R2 = self.RSquared(self.calData[0], self.calData[1], self.Exponential_Curve(self.calData[0], *popt))
 
-        params = f"f(x) = {popt[0]:.2e}$\\times$$e^\\frac{{t-{np.round(self.data[0][0], 1)}}}{{{np.round(1/popt[1], 2)}}}$ + {popt[2]:.2e} " + \
-                 f"\n $t_r$ = {np.abs(np.round(1/popt[1]*np.log(9), 2))} s" + \
-                 f"\n R$^2$ = {np.round(R2, 3)}"
+            x = np.linspace(np.min(self.calData[0]), np.max(self.calData[0]), 2000)
+            fit_data = self.Exponential_Curve(x, *popt)
 
-        self.drawax.plot(x+self.data[0][0], fit_data, c=lc, alpha=alphavalue, label=params)
+            params = f"f(x) = {popt[0]:.2e}$\\times$$e^\\frac{{t-{np.round(self.data[0][0], 1)}}}{{{np.round(1/popt[1], 2)}}}$ + {popt[2]:.2e} " + \
+                     f"\n $t_r$ = {np.abs(np.round(1/popt[1]*np.log(9), 2))} ms" + \
+                     f"\n R$^2$ = {np.round(R2, 3)}"
+
+
+        elif Polynomial_Order == 2:
+
+            popt, _ = curve_fit(self.Exponential_Polynomial, self.calData[0], self.calData[1],
+                                [(self.calData[1][0] - self.calData.iloc[-1][1]), p0_slope, (self.calData[1][0] - self.calData.iloc[-1][1]), p0_slope, self.calData.iloc[-1][1]], maxfev=10000)
+            # initial Guess parameters in p0 are sequentially variables in the Exponential Curve
+            R2 = self.RSquared(self.calData[0], self.calData[1], self.Exponential_Polynomial(self.calData[0], *popt))
+
+            x = np.linspace(np.min(self.calData[0]), np.max(self.calData[0]), 2000)
+            fit_data = self.Exponential_Polynomial(x, *popt)
+
+            params = f"f(x) = {popt[0]:.2e}$\\times$$e^\\frac{{t-{np.round(self.data[0][0], 1)}}}{{{np.round(1 / popt[1], 2)}}}$ + " + \
+                     f"\n          {popt[2]:.2e}$\\times$$e^\\frac{{t-{np.round(self.data[0][0], 1)}}}{{{np.round(1 / popt[3], 2)}}}$ + {popt[4]:.2e} " + \
+                     f"\n $t_1$ = {np.abs(np.round(1 / popt[1] * np.log(9), 2))} s" + \
+                     f" & $t_2$ = {np.abs(np.round(1 / popt[3] * np.log(9), 2))} s" + \
+                     f"\n R$^2$ = {np.round(R2, 3)}"
+
+        self.drawax.plot(x + self.data[0][0], fit_data, c=lc, alpha=alphavalue, label=params)
 
         self.drawax.legend(loc='best', fontsize=tickfontstyle['FontSize'] - 4)
         plt.pause(0.001)
@@ -233,6 +266,9 @@ class ClipboardtoFig:
 
     def Exponential_Curve(self, x, A, B, C):
         return A * np.exp(B*x) + C
+
+    def Exponential_Polynomial(self, x, A1, B1, A2, B2, C):
+        return A1 * np.exp(B1 * x) + A2 * np.exp(B2 * x) + C
 
     def RSquared(self, x, y, fit_data):
 

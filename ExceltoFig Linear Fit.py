@@ -171,7 +171,7 @@ class ClipboardtoFig:
     def NewFig(self):
         self.color = iter(colorstyle(np.linspace(1, 0, legendinfo.__len__())))
         self.color2 = iter(colorstyle(np.linspace(1, 0, legendinfo.__len__())))
-        # legenditer = iter(legendinfo)
+        legenditer = iter(legendinfo)
         plt.pause(0.001)
         fig, self.drawax = plt.subplots(figsize=(fs[0], fs[1]))
         self.FigureOptionSetting(self.drawax)
