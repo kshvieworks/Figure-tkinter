@@ -40,7 +40,9 @@ from os.path import isfile, join
 # legendinfo = ["Under Dark", "Under Illumination"]
 # legendinfo = ["Area RoI", "Point RoI"]
 # legendinfo = ["V$_{EXT}$ = -55V", "V$_{EXT}$ = -45V", "V$_{EXT}$ = -35V", "V$_{EXT}$ = -25V", "V$_{EXT}$ = -15V"]
-legendinfo = ["Dark Current Density", "External Quantum Efficiency"]
+# legendinfo = ["Dark Current Density", "External Quantum Efficiency"]
+legendinfo = ["KIST (PbS QD 1300nm)", 'Quantum Solutions (PbS QD 1450nm)']
+
 # legendinfo = ["SWIR (1300nm, 542nW/cm$^2$)", "X-Ray (28keV, 40mA, 227$\mu$Gy)"]
 # legendinfo = ["V$_{EXT}$ = -10V","V$_{EXT}$ = -15V", "V$_{EXT}$ = -20V", "V$_{EXT}$ = -25V"]
 
@@ -218,8 +220,8 @@ class ClipboardtoFig:
         #     return
         # self.drawax.plot(data[0], data[1], c = c, alpha=alphavalue, marker='o')
 
-        # self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue)
-        self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue, marker = 'o')
+        self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue)
+        # self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue, marker = 'o')
         # if c[0] == 1:
         #     self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue, marker='o')
         # else:
@@ -255,7 +257,7 @@ class ClipboardtoFig:
 
     def PaintFace(self):
         x = float(self.FaceColorXVal.get())
-        self.drawax.axvspan(x-1, x+1, facecolor='g', alpha=0.2)
+        self.drawax.axvspan(x-10, x+10, facecolor='g', alpha=0.2)
 
     def TextatTargetPos(self, xval, data):
         yidx = (np.abs(data[0]-xval)).argmin()

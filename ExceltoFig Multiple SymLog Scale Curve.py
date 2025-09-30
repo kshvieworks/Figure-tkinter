@@ -25,7 +25,9 @@ from os.path import isfile, join
 # legendinfo = ["Photodiode #1", "Photodiode #2", "Image Sensor #1", "Image Sensor #2"]
 # legendinfo = ["X-Ray Source", "DRZ Plus", "Cs$_5$Cu$_3$Cl$_6$I$_2$ (20 wt%, 200$\mu$m)", "Cs$_5$Cu$_3$Cl$_6$I$_2$ (66 wt%, 1480$\mu$m)","Cs$_5$Cu$_3$Cl$_6$I$_2$ (80 wt%, 480$\mu$m)"]
 # legendinfo = ["X-Ray Source", "DRZ Plus", "CsPbBr$_3$ (250$\mu$m)", "CsPbBr$_3$ (150$\mu$m)"]
-legendinfo = ["PbS", "a-Se", "CsI", "HgI$_2$", "CsPbBr$_3$", "MAPbI$_3$"]
+# legendinfo = ["PbS", "a-Se", "CsI", "HgI$_2$", "CsPbBr$_3$", "MAPbI$_3$"]
+legendinfo = ["KIST (PbS QD 1300nm)", 'Quantum Solutions (PbS QD 1450nm)']
+
 
 # legendinfo = ["T = 30$\degree$C", "T = 20$\degree$C", "T = 10$\degree$C", "T = 0$\degree$C", "T = -10$\degree$C"]
 # legendinfo = [f'PhotonETC Camera (InGaAs)', f'Quantum Solution Camera (PbS QD)']
@@ -37,7 +39,8 @@ legendinfo = ["PbS", "a-Se", "CsI", "HgI$_2$", "CsPbBr$_3$", "MAPbI$_3$"]
 # legendinfo = [f"{chr(0x245F+6)}T232T235NN03 (XR3)"]
 # legendinfo = ['9-PD18-RL0', '9-PD19-RL0', '9-PD20-RL0', '9-PD27-RL0', '9-PD28-RL0', '9-PD29-RL0']
 legenditer = iter(legendinfo)
-colorstyle = plt.cm.gist_rainbow
+colorstyle = plt.cm.bwr
+# colorstyle = plt.cm.gist_rainbow
 alphavalue = 0.6
 
 fd = pathlib.Path(__file__).parent.resolve()
@@ -220,8 +223,8 @@ class ClipboardtoFig:
         #
         # if c[0] == 1 and c[1] == 0 and c[2] == 0.75:
         #     return
-        # self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue, marker='o')
-        self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue)
+        self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue, marker='o')
+        # self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue)
 
         # if c[0] == 1:
         #     self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue)
@@ -262,7 +265,7 @@ class ClipboardtoFig:
 
     def PaintFace(self):
         x = float(self.FaceColorXVal.get())
-        self.drawax.axvspan(x-10, x+10, facecolor='g', alpha=0.2)
+        self.drawax.axvspan(x-0.1, x+0.1, facecolor='g', alpha=0.2)
 
     def TextatTargetPos(self, ax, xval, data):
         yidx = (np.abs(data[0]-xval)).argmin()

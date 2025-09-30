@@ -204,8 +204,8 @@ class GaussianBeamPath:
         V = np.arange(DefaultInfos['xLim'][0], DefaultInfos['xLim'][1] + Vstep, Vstep)
         d = self.um2cm(np.arange(DefaultInfos['yLim'][0], DefaultInfos['yLim'][1] + dstep, dstep))
 
-        # data = self.HechtRelation(V, d, mt, alpha, N)
-        data = self.ReverseHechtRelation(V, d, mt, alpha, N)
+        data = self.HechtRelation(V, d, mt, alpha, N)
+        # data = self.ModifiedHechtRelation(V, d, mt, alpha, N)
         asdf = 1
         linthy, linthx = np.where(data == np.max(data))
         linth = int(np.ceil(np.abs(np.log10(data[linthy[0], -1])))) + 1
@@ -215,6 +215,7 @@ class GaussianBeamPath:
         c = ax.imshow(data, cmap=colorstyle, alpha=alphavalue,
                       extent=[DefaultInfos['xLim'][0], DefaultInfos['xLim'][1],DefaultInfos['yLim'][0], DefaultInfos['yLim'][1]],
                       origin='lower'
+                      ,vmin = 0, vmax = 0.5355
                       #,norm = SymLogNorm(linthresh=np.power(10, float(-linth)), vmin=DefaultInfos['CMapMin'],
                       #                   vmax=DefaultInfos['CMapMax'], base=10)
                       )
@@ -260,6 +261,21 @@ class GaussianBeamPath:
         Q = 0
 
         for k in range(1, N+1):
+            Q = Q + (s/meshd) * np.exp(-alpha*meshd*k/N) * (1 - np.exp(-alpha*meshd/N)) * (1 - np.exp(-(meshd-k*meshd/N)/s))
+
+        return Q
+
+    def ModifiedHechtRelation(self, V, d, mt, alpha, N):
+        meshV, meshd = np.meshgrid(V, d)
+        s = mt*meshV/meshd # schubweg
+        Q = 0
+
+        for k in range(1, round((N+1)/2)):
+
+            Q = Q + (s/(meshd/2)) * np.exp(-alpha*meshd*k/N) * (1 - np.exp(-alpha*meshd/N)) * (1 - np.exp(-((meshd/2)-k*meshd/N)/s))
+
+        for k in range(round((N+1)/2), round(N+1)):
+
             Q = Q + (s/meshd) * np.exp(-alpha*meshd*k/N) * (1 - np.exp(-alpha*meshd/N)) * (1 - np.exp(-(meshd-k*meshd/N)/s))
 
         return Q
