@@ -207,7 +207,7 @@ class GaussianBeamPath:
         S = self.um2cm(np.arange(DefaultInfos['xLim'][0], DefaultInfos['xLim'][1] + Sstep, Sstep))
         d = self.um2cm(np.arange(DefaultInfos['yLim'][0], DefaultInfos['yLim'][1] + dstep, dstep))
 
-        data = self.SphericalRadiation(S, d, div, alpha, N)
+        data = self.ModifiedSphericalRadiation(S, d, div, alpha, N)
         asdf = 1
         linthy, linthx = np.where(data == np.max(data))
         linth = int(np.ceil(np.abs(np.log10(data[linthy[0], -1])))) + 1
@@ -258,29 +258,35 @@ class GaussianBeamPath:
         meshS, meshd = np.meshgrid(S, d)
         Q = meshS.copy()
         Q[:] = 0
+        dt = np.max(d)/N
 
         # for j in range(1, div+1):
         for i, j in enumerate(d):
-            for k in range(i + 1):
-                Q[i] = Q[i] + np.exp(-alpha*meshd[i]*k/N) * (1 - np.exp(-alpha*meshd[i]/N)) / ((meshd[i] - k*meshd[i]/N)**2 + meshS[i]**2)
-
+            for k in range(1, N + 1):
+                if k*dt >= j:
+                    break
+                Q[i] = Q[i] + (np.exp(-alpha*dt*k) * (1 - np.exp(-alpha*dt)) / ((meshd[i] - k*dt)**2 + meshS[i]**2)) *\
+                              (meshd[i] - k * dt) / (np.sqrt((meshd[i] - k*dt)**2 + meshS[i]**2))
         return Q
 
-    def ModifiedSphericalRadiation(self, V, d, mt, alpha, N):
-        meshV, meshd = np.meshgrid(V, d)
-        s = mt*meshV/meshd # schubweg
-        Q = 0
+    def ModifiedSphericalRadiation(self, S, d, div, alpha, N):
+        meshS, meshd = np.meshgrid(S, d)
+        Q = meshS.copy()
+        Q[:] = 0
+        dt = np.max(d)/N
 
-        for k in range(1, round((N+1)/2)):
-
-            Q = Q + (s/(meshd/2)) * np.exp(-alpha*meshd*k/N) * (1 - np.exp(-alpha*meshd/N)) * (1 - np.exp(-((meshd/2)-k*meshd/N)/s))
-
-        for k in range(round((N+1)/2), round(N+1)):
-
-            Q = Q + (s/meshd) * np.exp(-alpha*meshd*k/N) * (1 - np.exp(-alpha*meshd/N)) * (1 - np.exp(-(meshd-k*meshd/N)/s))
-
+        # for j in range(1, div+1):
+        for i, j in enumerate(d):
+            for k in range(1, N + 1):
+                if k*dt < j/2:
+                    Q[i] = Q[i] + (np.exp(-alpha*dt*k) * (1 - np.exp(-alpha*dt)) / ((meshd[i]/2 - k*dt)**2 + meshS[i]**2)) *\
+                                  (meshd[i]/2 - k * dt) / (np.sqrt((meshd[i]/2 - k * dt) ** 2 + meshS[i] ** 2))
+                elif k*dt >= j:
+                    break
+                else:
+                    Q[i] = Q[i] + (np.exp(-alpha*dt*k) * (1 - np.exp(-alpha*dt)) / ((meshd[i] - k*dt)**2 + meshS[i]**2)) *\
+                                  (meshd[i] - k * dt) / (np.sqrt((meshd[i] - k*dt)**2 + meshS[i]**2))
         return Q
-
 
     def um2cm(self, value):
         return value*1E-4
