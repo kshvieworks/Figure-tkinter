@@ -16,8 +16,9 @@ from os.path import isfile, join
 
 # legendinfo = [f"{chr(0x245F+1)}", f"{chr(0x245F+2)}", f"{chr(0x245F+3)}", f"{chr(0x245F+4)}", f"{chr(0x245F+5)}", f"{chr(0x245F+6)}"]
 # legendinfo = ["Sample 1", "Sample 2", "Sample 3"]
-legendinfo = ["Bulk Current Density", "Surface Current Density", "Lateral Current Density"]
+# legendinfo = ["Bulk Current Density", "Surface Current Density", "Lateral Current Density"]
 # legendinfo = [r'$\dfrac{Entire}{Strip}$']
+legendinfo = ["InGaAs", "Organic", "Quantum Dots", "Extended Silicon"]
 legenditer = iter(legendinfo)
 colorstyle = plt.cm.rainbow
 alphavalue = 0.7
@@ -179,7 +180,7 @@ class ClipboardtoFig:
         self.drawax.set_xticks(pos)
         self.drawax.set_xticklabels(data[0], fontsize=tickfontstyle['FontSize'])
 
-        self.drawax.legend(legendinfo, loc='best', fontsize=tickfontstyle['FontSize']-4)
+        self.drawax.legend(legendinfo, loc='best', fontsize=tickfontstyle['FontSize'])
         plt.pause(0.001)
 
     def NewFig(self):

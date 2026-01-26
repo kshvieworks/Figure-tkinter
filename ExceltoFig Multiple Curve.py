@@ -41,7 +41,17 @@ from os.path import isfile, join
 # legendinfo = ["Area RoI", "Point RoI"]
 # legendinfo = ["V$_{EXT}$ = -55V", "V$_{EXT}$ = -45V", "V$_{EXT}$ = -35V", "V$_{EXT}$ = -25V", "V$_{EXT}$ = -15V"]
 # legendinfo = ["Dark Current Density", "External Quantum Efficiency"]
-legendinfo = ["KIST (PbS QD 1300nm)", 'Quantum Solutions (PbS QD 1450nm)']
+# legendinfo = ["KIST (PbS QD 1300nm)", 'Quantum Solutions (PbS QD 1450nm)']
+# legendinfo = ["w/o Beam Steering", "w/ Beam Steering"]
+# legendinfo = ["PbS QD @ SWIR", "PbS QD @ Mammography"]
+# legendinfo = ["with Metasurface", "Without Metasurface"]
+# legendinfo = ["Hecht's Equation"]
+
+legendinfo = ['V$_D$ = 20.6V', 'V$_D$ = 20.7V', 'V$_D$ = 20.8V', 'V$_D$ = 20.9V', 'V$_D$ = 21.0V', 'V$_D$ = 21.1V',
+              'V$_D$ = 21.2V', 'V$_D$ = 21.3V', 'V$_D$ = 21.4V', 'V$_D$ = 21.5V']
+
+# legendinfo = ['Histogram @ V = 21V']
+# legendinfo = ['Histogram @ V = 21V']
 
 # legendinfo = ["SWIR (1300nm, 542nW/cm$^2$)", "X-Ray (28keV, 40mA, 227$\mu$Gy)"]
 # legendinfo = ["V$_{EXT}$ = -10V","V$_{EXT}$ = -15V", "V$_{EXT}$ = -20V", "V$_{EXT}$ = -25V"]
@@ -60,8 +70,8 @@ legendinfo = ["KIST (PbS QD 1300nm)", 'Quantum Solutions (PbS QD 1450nm)']
 # legendinfo = ["Silicon Raman Spectrum using 532nm Laser"]
 # legendinfo = [r'$\dfrac{Entire}{Strip}$']
 legenditer = iter(legendinfo)
-colorstyle = plt.cm.bwr
-# colorstyle = plt.cm.gist_rainbow
+# colorstyle = plt.cm.bwr
+colorstyle = plt.cm.gist_rainbow
 alphavalue = 0.6
 
 fd = pathlib.Path(__file__).parent.resolve()
@@ -220,8 +230,8 @@ class ClipboardtoFig:
         #     return
         # self.drawax.plot(data[0], data[1], c = c, alpha=alphavalue, marker='o')
 
-        self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue)
-        # self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue, marker = 'o')
+        # self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue)
+        self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue, marker = 'o')
         # if c[0] == 1:
         #     self.drawax.plot(data[0], data[1], c=c, alpha=alphavalue, marker='o')
         # else:
@@ -235,7 +245,7 @@ class ClipboardtoFig:
         # self.TextatTargetPos(xval, data)
 
         # self.drawax.legend(legendinfo[:], loc='best', fontsize=tickfontstyle['FontSize'])
-        self.drawax.legend(legendinfo[:], loc='best', fontsize=16)
+        self.drawax.legend(legendinfo[:], loc='best', fontsize=20)
         plt.pause(0.001)
 
     def NewFig(self):
@@ -257,7 +267,7 @@ class ClipboardtoFig:
 
     def PaintFace(self):
         x = float(self.FaceColorXVal.get())
-        self.drawax.axvspan(x-10, x+10, facecolor='g', alpha=0.2)
+        self.drawax.axvspan(x-2, x+2, facecolor='g', alpha=0.2)
 
     def TextatTargetPos(self, xval, data):
         yidx = (np.abs(data[0]-xval)).argmin()
